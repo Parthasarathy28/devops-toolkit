@@ -56,6 +56,11 @@ Prometheus, Alertmanager (Telegram), Grafana, node-exporter and cAdvisor, all bo
 localhost, with alert rules that fire on **trends** (disk full within 24h) instead of
 fixed thresholds.
 
+Grafana starts with the Prometheus data source and a **Host + Docker overview**
+dashboard already loaded (no clicking through import screens): CPU, memory, disk,
+"hours until the disk is full", disk I/O, network, load, top containers by CPU and
+memory, container restarts and firing alerts.
+
 ```bash
 cd monitoring
 cp .env.example .env    # set GRAFANA_ADMIN_PASSWORD
@@ -82,6 +87,7 @@ A few things learned the hard way, each one handled somewhere in this repo:
 4. Recreating a service with `:latest` can roll you back. Recreate with the tag that was running.
 5. Deleting a log file a process still writes to frees nothing. Truncate it instead.
 6. `pkill -f pattern` inside `bash -c "...pattern..."` kills its own shell.
+7. Older cAdvisor images silently lose container names on Docker 29 (API 1.41 rejected). Use v0.53+.
 
 ## Contributing
 
