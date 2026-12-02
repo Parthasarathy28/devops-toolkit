@@ -40,8 +40,13 @@ services:
     logging: *logging
 
   cadvisor:
-    image: gcr.io/cadvisor/cadvisor:v0.49.1
+    # v0.53+ is required: older cAdvisor speaks Docker API 1.41, which Docker 29 rejects.
+    # The containerd flags make container names work with Docker's containerd image
+    # store (the default on new installs); classic overlay2 hosts work either way.
+    image: ghcr.io/google/cadvisor:v0.53.0
+    command: ["--containerd-namespace=moby", "--docker_only=true"]
     volumes:
+      - /run/containerd/containerd.sock:/run/containerd/containerd.sock:ro
       - /:/rootfs:ro
       - /var/run:/var/run:ro
       - /sys:/sys:ro
@@ -54,7 +59,10 @@ services:
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?set GRAFANA_ADMIN_PASSWORD in .env}
       GF_USERS_ALLOW_SIGN_UP: "false"
-    volumes: [grafana_data:/var/lib/grafana]
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports: ["127.0.0.1:3000:3000"]
     restart: unless-stopped
     logging: *logging

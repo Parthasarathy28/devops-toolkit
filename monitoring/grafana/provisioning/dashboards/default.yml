@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: devops-toolkit
+    folder: devops-toolkit
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
