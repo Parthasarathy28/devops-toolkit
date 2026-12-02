@@ -10,6 +10,8 @@ page you on a Linux + Docker server. Each one came from a real incident.
 - **Read-only or dry-run by default.** Nothing changes until you pass `--apply`.
 - **Explains itself.** Each file says what it fixes and why.
 
+![ssl-expiry-check.sh output](docs/ssl-expiry-check.png)
+
 ## What's inside
 
 | Problem | Tool |
