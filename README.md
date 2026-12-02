@@ -20,6 +20,7 @@ page you on a Linux + Docker server. Each one came from a real incident.
 | Free space safely (journald, rotated logs, apt, old /tmp, build cache) | [`scripts/safe-cleanup.sh`](scripts/safe-cleanup.sh) |
 | Certificates expiring without anyone noticing | [`scripts/ssl-expiry-check.sh`](scripts/ssl-expiry-check.sh) |
 | Unhealthy / crash-looping / OOM-killed containers, missing log limits | [`scripts/docker-health.sh`](scripts/docker-health.sh) |
+| A backup job that "succeeds" but writes a tiny or stale file (local dir or S3) | [`scripts/backup-check.sh`](scripts/backup-check.sh) |
 | Databases and admin UIs listening on 0.0.0.0 (Docker bypasses ufw!) | [`scripts/port-exposure-audit.sh`](scripts/port-exposure-audit.sh) |
 | 403 Forbidden on `/blog` of a static or prerendered site | [`nginx/section-redirects.conf`](nginx/section-redirects.conf) |
 | Security headers done right | [`nginx/security-headers.conf`](nginx/security-headers.conf) |
@@ -37,6 +38,7 @@ sudo ./scripts/safe-cleanup.sh                # what can be freed? (dry run)
 ./scripts/ssl-expiry-check.sh example.com     # days until the cert expires
 ./scripts/docker-health.sh                    # which containers need attention?
 sudo ./scripts/port-exposure-audit.sh         # what is exposed to the internet?
+./scripts/backup-check.sh /var/backups/db     # is last night's backup really there?
 ```
 
 Scripts exit non-zero when they find a problem, so they work in cron and CI:
