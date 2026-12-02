@@ -1,0 +1,54 @@
+# A production-minded compose template. Copy it and replace the image/ports.
+#
+# The lines marked (!) each prevent a real outage:
+name: myapp            # (!) pins volume names; renaming the folder no longer creates empty volumes
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "20m"    # (!) without this, container logs grow until the disk is full
+    max-file: "5"
+
+services:
+  app:
+    image: ghcr.io/example/app:1.4.2   # (!) a fixed tag, never :latest in production
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"          # (!) localhost only; a bare "8000:8000" bypasses ufw
+    env_file: .env                      # keep secrets out of this file and out of git
+    depends_on:
+      db:
+        condition: service_healthy      # (!) waits until the DB accepts connections
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8000/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 512m                  # (!) one leaking container cannot take down the host
+    logging: *logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets: [db_password]
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logging                  # no ports: only reachable from the app network
+
+volumes:
+  db_data:
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt

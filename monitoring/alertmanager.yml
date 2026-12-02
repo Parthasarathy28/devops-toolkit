@@ -1,0 +1,14 @@
+# Sends alerts to Telegram. Create a bot with @BotFather, then fill in both values.
+# For Slack, swap telegram_configs for slack_configs.
+route:
+  receiver: telegram
+  group_by: [alertname, instance]
+  group_wait: 30s
+  repeat_interval: 4h
+
+receivers:
+  - name: telegram
+    telegram_configs:
+      - bot_token: "REPLACE_WITH_BOT_TOKEN"
+        chat_id: 0   # REPLACE with your chat id (a number)
+        send_resolved: true
